@@ -5,7 +5,6 @@ import { randomBytes } from 'crypto'
 
 function resolveBaseUrl(): string {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://workpulse-eta.vercel.app'
-  // REMOVED: The line that forced localhost to Vercel. Now it respects your .env.local
   return baseUrl.replace(/\/$/, '')
 }
 
@@ -54,7 +53,7 @@ export async function POST(req: NextRequest) {
     const cleanEmail = String(email ?? '').toLowerCase().trim()
     if (!cleanEmail) return NextResponse.json({ error: 'Missing email' }, { status: 400 })
 
-    // ── Duplicate check ──
+    // ── 1. DUPLICATE CHECK (Do this first so we don't charge a seat for an existing invite) ──
     const { data: existing } = await (sb as any)
       .from('invitations')
       .select('id, token, email, role:roles(name)')
@@ -74,6 +73,31 @@ export async function POST(req: NextRequest) {
       }, { status: 200 })
     }
 
+    // ── 2. TRIAL EXPIRY CHECK ──
+    const { data: isExpired } = await (sb as any).rpc('is_workspace_expired', { ws_id: workspaceId })
+    if (isExpired) {
+      return NextResponse.json(
+        { error: 'Your trial has expired. Please upgrade your plan to invite more members.' }, 
+        { status: 403 }
+      )
+    }
+
+    // ── 3. SEAT LIMIT ENFORCEMENT ──
+    const { data: ws } = await sb.from('workspaces').select('seat_limit').eq('id', workspaceId).single()
+    const { count: activeUsers } = await sb.from('users').select('*', { count: 'exact', head: true }).eq('workspace_id', workspaceId).eq('is_active', true)
+    const { count: pendingInvites } = await sb.from('invitations').select('*', { count: 'exact', head: true }).eq('workspace_id', workspaceId).eq('status', 'pending')
+
+    const totalUsedSeats = (activeUsers || 0) + (pendingInvites || 0)
+    const maxSeats = ws?.seat_limit || 5
+
+    if (totalUsedSeats >= maxSeats) {
+      return NextResponse.json(
+        { error: `Seat limit reached (${maxSeats}). Please upgrade your plan to add more members.` }, 
+        { status: 403 }
+      )
+    }
+
+    // ── 4. CREATE THE INVITE ──
     let finalRoleId = roleId
     if (roleId && roleId.length < 10) {
       const { data: roleData } = await sb.from('roles').select('id').eq('workspace_id', workspaceId).ilike('name', roleId).single()
