@@ -1,15 +1,20 @@
 // apps/web/src/app/api/attendance/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { getLocalToday } from '@/lib/date-utils'
 
 export async function GET() {
   const sb = await createClient()
   const { data: { user } } = await sb.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const today = new Date().toISOString().split('T')[0]
+  // 1. Get the user's workspace timezone
+  const { data: profile } = await sb.from('users').select('workspace_id, workspace:workspaces(timezone)').eq('id', user.id).single()
+  const timezone = (profile as any)?.workspace?.timezone || 'UTC'
   
-  // Cast to 'any' to bypass missing local TS types
+  // 2. Calculate today's date IN THEIR TIMEZONE
+  const today = getLocalToday(timezone)
+  
   const { data } = await (sb as any).from('attendance_logs')
     .select('*')
     .eq('user_id', user.id)
@@ -24,16 +29,17 @@ export async function POST(req: NextRequest) {
   const { data: { user } } = await sb.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { data: p } = await sb.from('users').select('workspace_id').eq('id', user.id).single()
-  if (!p?.workspace_id) return NextResponse.json({ error: 'No workspace' }, { status: 400 })
+  const { data: profile } = await sb.from('users').select('workspace_id, workspace:workspaces(timezone)').eq('id', user.id).single()
+  if (!profile?.workspace_id) return NextResponse.json({ error: 'No workspace' }, { status: 400 })
+
+  const timezone = (profile as any)?.workspace?.timezone || 'UTC'
+  const today = getLocalToday(timezone) // Use local date
 
   const { action, latitude, longitude } = await req.json()
-  const today = new Date().toISOString().split('T')[0]
 
   if (action === 'clock_in') {
-    // Cast to 'any' to bypass missing local TS types
     const { data, error } = await (sb as any).from('attendance_logs').insert({
-      workspace_id: p.workspace_id,
+      workspace_id: profile.workspace_id,
       user_id: user.id,
       log_date: today,
       latitude: latitude || null,
@@ -45,7 +51,6 @@ export async function POST(req: NextRequest) {
   }
 
   if (action === 'clock_out') {
-    // Cast to 'any' to bypass missing local TS types
     const { data, error } = await (sb as any).from('attendance_logs')
       .update({ clock_out: new Date().toISOString() })
       .eq('user_id', user.id)
