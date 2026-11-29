@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     const cleanEmail = String(email ?? '').toLowerCase().trim()
     if (!cleanEmail) return NextResponse.json({ error: 'Missing email' }, { status: 400 })
 
-    // ── 1. DUPLICATE CHECK (Do this first so we don't charge a seat for an existing invite) ──
+    // ── 1. DUPLICATE CHECK ──
     const { data: existing } = await (sb as any)
       .from('invitations')
       .select('id, token, email, role:roles(name)')
@@ -82,13 +82,18 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // ── 3. SEAT LIMIT ENFORCEMENT ──
-    const { data: ws } = await sb.from('workspaces').select('seat_limit').eq('id', workspaceId).single()
+    // ── 3. SEAT LIMIT ENFORCEMENT (Casting sb to any to fix TS error) ──
+    const { data: ws } = await (sb as any)
+      .from('workspaces')
+      .select('seat_limit')
+      .eq('id', workspaceId)
+      .single()
+      
     const { count: activeUsers } = await sb.from('users').select('*', { count: 'exact', head: true }).eq('workspace_id', workspaceId).eq('is_active', true)
     const { count: pendingInvites } = await sb.from('invitations').select('*', { count: 'exact', head: true }).eq('workspace_id', workspaceId).eq('status', 'pending')
 
     const totalUsedSeats = (activeUsers || 0) + (pendingInvites || 0)
-    const maxSeats = ws?.seat_limit || 5
+    const maxSeats = (ws as any)?.seat_limit || 5
 
     if (totalUsedSeats >= maxSeats) {
       return NextResponse.json(
