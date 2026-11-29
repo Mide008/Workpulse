@@ -1,6 +1,6 @@
 // apps/web/src/app/api/team/members/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { createAdminClient, createServerSupabaseClient } from '@/lib/supabase/server'
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -22,14 +22,33 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
       return NextResponse.json({ error: 'You cannot remove yourself' }, { status: 400 })
     }
 
-    // 4. Soft-delete the user (sets is_active to false so they lose access but data remains)
-    const { error } = await (sb as any)
+    // 4. Soft-delete the user (sets is_active to false)
+    const { error: dbError } = await (sb as any)
       .from('users')
       .update({ is_active: false })
       .eq('id', id)
       .eq('workspace_id', profile.workspace_id)
 
-    if (error) throw error
+    if (dbError) throw dbError
+
+    // 5. SECURITY P0: Immediately revoke all active sessions for this user
+    const adminClient = createAdminClient()
+    const { error: authError } = await adminClient.auth.admin.signOut(id, 'global')
+    
+    if (authError) {
+      console.error('Failed to revoke sessions:', authError)
+      // We don't throw here because the database update already succeeded.
+      // But we log it for the founder to review.
+    }
+
+    // 6. Log the offboarding action in the Audit Trail (we will build this next)
+    await (adminClient as any).from('audit_logs').insert({
+      workspace_id: profile.workspace_id,
+      actor_id: user.id,
+      action: 'user_offboarded',
+      target_id: id,
+      metadata: { message: 'Member removed and sessions revoked' }
+    })
 
     return NextResponse.json({ success: true })
   } catch (err: any) {
