@@ -95,33 +95,51 @@ const STATUS_COLORS: Record<string, string> = {
 export default function AnalyticsClient({ tasks, members, blockedTasks, currentUser }: {
   tasks: any[]; members: any[] | null; blockedTasks: any[]; currentUser: any
 }) {
-  const [period, setPeriod] = useState<'week' | 'month' | 'quarter'>('month')
+  // Changed from period to range to match the Ordelva directive
+  const [range, setRange] = useState<'30d' | '90d' | '6m' | '1y'>('30d')
+  
   const [aiSummary, setAiSummary] = useState('')
   const [aiLoading, setAiLoading] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [selectedMember, setSelectedMember] = useState<string | null>(null)
 
-  const kpi = useMemo(() => calcKPI(tasks), [tasks])
+  // Filter the tasks based on the selected historical range
+  const filteredTasks = useMemo(() => {
+    const now = new Date()
+    let start = new Date()
+    if (range === '30d') start.setDate(now.getDate() - 30)
+    if (range === '90d') start.setDate(now.getDate() - 90)
+    if (range === '6m') start.setMonth(now.getMonth() - 6)
+    if (range === '1y') start.setFullYear(now.getFullYear() - 1)
+
+    return tasks.filter((t: any) => {
+      const created = t.created_at ? new Date(t.created_at) : null
+      return created && created >= start
+    })
+  }, [tasks, range])
+
+  const kpi = useMemo(() => calcKPI(filteredTasks), [filteredTasks])
   const kpiGrade = grade(kpi.overallScore)
 
   const statusData = useMemo(() => {
     const counts: Record<string, number> = {}
-    tasks.forEach((t: any) => { counts[t.status] = (counts[t.status] ?? 0) + 1 })
+    filteredTasks.forEach((t: any) => { counts[t.status] = (counts[t.status] ?? 0) + 1 })
     return Object.entries(counts).map(([status, count]) => ({
       name: status.replace(/_/g, ' '), value: count, color: STATUS_COLORS[status] ?? '#94A3B8',
     }))
-  }, [tasks])
+  }, [filteredTasks])
 
   const trendData = useMemo(() => {
     const days: Record<string, { date: string; created: number; completed: number }> = {}
     const now = new Date()
+    // Show the last 14 days of the filtered range for the trend chart
     for (let i = 13; i >= 0; i--) {
       const d = new Date(now)
       d.setDate(d.getDate() - i)
       const key = d.toISOString().split('T')[0]
       days[key] = { date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), created: 0, completed: 0 }
     }
-    tasks.forEach((t: any) => {
+    filteredTasks.forEach((t: any) => {
       const c = t.created_at?.split('T')[0]
       if (days[c]) days[c].created++
       if (t.status === 'done' && t.completed_at) {
@@ -130,18 +148,18 @@ export default function AnalyticsClient({ tasks, members, blockedTasks, currentU
       }
     })
     return Object.values(days)
-  }, [tasks])
+  }, [filteredTasks])
 
   const priorityData = useMemo(() => {
     const counts: Record<string, number> = { critical: 0, high: 0, medium: 0, low: 0 }
-    tasks.forEach((t: any) => { if (counts[t.priority] !== undefined) counts[t.priority]++ })
+    filteredTasks.forEach((t: any) => { if (counts[t.priority] !== undefined) counts[t.priority]++ })
     return [
       { name: 'Critical', value: counts.critical, fill: '#EF4444' },
       { name: 'High', value: counts.high, fill: '#F97316' },
       { name: 'Medium', value: counts.medium, fill: '#F59E0B' },
       { name: 'Low', value: counts.low, fill: '#94A3B8' },
     ]
-  }, [tasks])
+  }, [filteredTasks])
 
   const blockerDigest = useMemo(() => {
     const cats: Record<string, number> = {}
@@ -153,10 +171,10 @@ export default function AnalyticsClient({ tasks, members, blockedTasks, currentU
     if (!members) return []
     return members.map((m: any) => ({
       ...m,
-      kpi: calcKPI(tasks.filter((t: any) => t.assigned_to === m.id)),
-      taskCount: tasks.filter((t: any) => t.assigned_to === m.id).length,
+      kpi: calcKPI(filteredTasks.filter((t: any) => t.assigned_to === m.id)),
+      taskCount: filteredTasks.filter((t: any) => t.assigned_to === m.id).length,
     })).sort((a: any, b: any) => b.kpi.overallScore - a.kpi.overallScore)
-  }, [members, tasks])
+  }, [members, filteredTasks])
 
   const fetchAI = useCallback(async () => {
     setAiLoading(true)
@@ -165,12 +183,12 @@ export default function AnalyticsClient({ tasks, members, blockedTasks, currentU
       const res = await fetch('/api/ai-summary', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: selectedMember ?? currentUser?.id, period }),
+        // We send 'range' instead of 'period' now
+        body: JSON.stringify({ userId: selectedMember ?? currentUser?.id, range }),
       })
       if (res.ok) {
         const { summary } = await res.json()
         setAiSummary(summary)
-        // ---- Onboarding step tracking for report generation ----
         fetch('/api/reports/mark-generated', { method: 'POST' }).catch(() => {})
       } else {
         setAiSummary('Unable to generate summary. Try again.')
@@ -180,22 +198,22 @@ export default function AnalyticsClient({ tasks, members, blockedTasks, currentU
     } finally {
       setAiLoading(false)
     }
-  }, [selectedMember, currentUser?.id, period])
+  }, [selectedMember, currentUser?.id, range])
 
   const handleExport = useCallback(async () => {
     setExporting(true)
     try {
       await exportToPDF({
         elementId: 'analytics-report',
-        filename: `workpulse-${period}-${new Date().toISOString().split('T')[0]}`,
-        title: `Performance Report — ${period.charAt(0).toUpperCase() + period.slice(1)}`,
+        filename: `workpulse-${range}-${new Date().toISOString().split('T')[0]}`,
+        title: `Performance Report — Last ${range}`,
       })
     } catch (err) {
       console.error(err)
     } finally {
       setExporting(false)
     }
-  }, [period])
+  }, [range])
 
   const tooltipStyle = {
     background: 'var(--bg-elevated,#1e293b)',
@@ -223,9 +241,9 @@ export default function AnalyticsClient({ tasks, members, blockedTasks, currentU
         </div>
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex items-center p-1 gap-1 rounded-xl border border-[var(--border)]" style={{ background: 'var(--bg-elevated)' }}>
-            {(['week', 'month', 'quarter'] as const).map(p => (
-              <ToggleButton key={p} active={period === p} onClick={() => setPeriod(p)}>
-                {p}
+            {(['30d', '90d', '6m', '1y'] as const).map(r => (
+              <ToggleButton key={r} active={range === r} onClick={() => setRange(r)}>
+                {r === '30d' ? '30 Days' : r === '90d' ? '90 Days' : r === '6m' ? '6 Months' : '1 Year'}
               </ToggleButton>
             ))}
           </div>
@@ -302,7 +320,7 @@ export default function AnalyticsClient({ tasks, members, blockedTasks, currentU
             <Activity className="w-4 h-4 text-[var(--text-secondary)]" />
             Activity Heatmap — Last 28 Days
           </h3>
-          <Heatmap tasks={tasks} />
+          <Heatmap tasks={filteredTasks} />
         </div>
 
         {/* Charts Grid */}
@@ -430,7 +448,7 @@ export default function AnalyticsClient({ tasks, members, blockedTasks, currentU
           {aiSummary ? (
             <div className="bg-indigo-500/5 border border-indigo-500/20 rounded-xl p-5">
               <p className="text-xs text-[var(--text-muted)] font-medium mb-3 uppercase tracking-wider">
-                Performance Report · {period}
+                Performance Report · Last {range}
               </p>
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center shrink-0 mt-0.5">
