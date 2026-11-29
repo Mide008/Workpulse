@@ -1,99 +1,144 @@
 // apps/web/src/app/(app)/settings/billing/billing-client.tsx
 'use client'
 
+import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Check, Users, FolderKanban, CheckSquare, Crown, ArrowRight, Mail, Receipt, AlertTriangle } from 'lucide-react'
+import { Check, Users, FolderKanban, CheckSquare, Crown, ArrowRight, Receipt, AlertTriangle, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { PLAN_PRICING, PLAN_LIMITS } from '@/lib/plans'
 import { staggerContainer, staggerItem } from '@/lib/motion'
 import { format } from 'date-fns'
+import { toast } from 'sonner'
 
 interface Props {
   workspace: {
     id: string
     name: string
     plan: string
-    plan_seats: number | null
+    seat_limit: number | null
+    trial_ends_at: string | null
     plan_expires_at: string | null
     billing_email: string | null
   }
   usage: { members: number; tasks: number; projects: number }
   payments: any[]
-  payEnabled: boolean
-  chargeCurrency: string
-  usdRate: number
 }
 
-const PLAN_FEATURES: Record<string, string[]> = {
-  free: [
-    'Up to 5 team members',
-    '3 active projects',
-    'Task management and Kanban board',
-    'Team chat',
-    'Goal tracking',
-    'Basic email support',
-  ],
-  pro: [
-    'Up to 25 team members',
-    'Unlimited projects',
-    'Full KPI scoring engine',
-    'AI performance insights',
-    'Advanced analytics and reporting',
-    'PDF report export and sharing',
-    'CRM (contacts, deals, pipeline)',
-    'HR module (leave, appraisals)',
-    'Approvals workflow',
-    'Task templates and recurring tasks',
-    'Custom brand colour',
-    'Priority support',
-  ],
-  enterprise: [
-    'Unlimited team members',
-    'Unlimited everything',
-    'All Pro features',
-    'Dedicated account manager',
-    'Custom onboarding',
-    'SSO and advanced permissions',
-    'SLA guarantee',
-    'API access',
-    'Custom contract and invoicing',
-  ],
-}
+const PLANS = [
+  {
+    id: 'starter',
+    name: 'Starter',
+    price: { USD: 19, NGN: 20000, GBP: 15, EUR: 19 },
+    seats: 5,
+    features: ['Up to 5 active members', 'Projects & Tasks', 'Work Logs & Attendance', 'Basic Analytics', '500 MB Storage'],
+    color: '#818CF8'
+  },
+  {
+    id: 'growth',
+    name: 'Growth',
+    price: { USD: 39, NGN: 45000, GBP: 35, EUR: 39 },
+    seats: 15,
+    features: ['Up to 15 active members', 'CRM & Deals Pipeline', 'HR & Approvals', 'Exports & Reports', '2 GB Storage'],
+    color: '#34D399',
+    popular: true
+  },
+  {
+    id: 'professional',
+    name: 'Professional',
+    price: { USD: 79, NGN: 85000, GBP: 69, EUR: 79 },
+    seats: 30,
+    features: ['Up to 30 active members', 'Advanced Analytics', 'Custom KPIs', 'AI Summaries', '5 GB Storage'],
+    color: '#A78BFA'
+  },
+  {
+    id: 'business',
+    name: 'Business',
+    price: { USD: 149, NGN: 150000, GBP: 129, EUR: 149 },
+    seats: 60,
+    features: ['Up to 60 active members', 'Multi-location Support', 'Expanded AI Allowance', 'Priority Support', '15 GB Storage'],
+    color: '#FBBF24'
+  }
+]
 
 export default function BillingClient({ workspace, usage, payments }: Props) {
-  const currentPlan = (workspace.plan ?? 'free') as 'free' | 'pro' | 'enterprise'
-  const limits = PLAN_LIMITS[currentPlan]
-  const expiresAt = workspace.plan_expires_at ? new Date(workspace.plan_expires_at) : null
-  const isExpired = expiresAt ? expiresAt.getTime() < Date.now() : false
+  const [currency, setCurrency] = useState<'USD' | 'NGN' | 'GBP' | 'EUR'>('USD')
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
 
-  function contactSales() {
-    window.location.href = 'mailto:hello@workpulse.io?subject=WorkPulse Enterprise Enquiry'
-  }
+  const currentPlan = workspace?.plan || 'trial'
+  const trialEndsAt = workspace?.trial_ends_at ? new Date(workspace.trial_ends_at) : null
+  const isTrialExpired = currentPlan === 'trial' && trialEndsAt && trialEndsAt < new Date()
 
   const usageItems = [
-    { label: 'Team members', used: usage.members, limit: typeof limits.seats === 'number' && limits.seats < 9999 ? limits.seats : null, icon: Users },
-    { label: 'Active projects', used: usage.projects, limit: typeof limits.projects === 'number' && limits.projects < 9999 ? limits.projects : null, icon: FolderKanban },
+    { label: 'Team members', used: usage.members, limit: workspace.seat_limit || 5, icon: Users },
+    { label: 'Active projects', used: usage.projects, limit: null, icon: FolderKanban },
     { label: 'Tasks created', used: usage.tasks, limit: null, icon: CheckSquare },
   ]
+
+  async function handleUpgrade(planId: string) {
+    setLoadingPlan(planId)
+    try {
+      const res = await fetch('/api/billing/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan: planId, currency })
+      })
+      const data = await res.json()
+      
+      if (!res.ok) throw new Error(data.error || 'Failed to start checkout')
+      
+      toast.success(`Workspace upgraded to ${planId}!`)
+      window.location.href = data.url // Redirect to success page
+    } catch (err: any) {
+      toast.error(err.message)
+    } finally {
+      setLoadingPlan(null)
+    }
+  }
 
   return (
     <motion.div
       variants={staggerContainer}
       initial="initial"
       animate="animate"
-      className="max-w-4xl mx-auto space-y-6 pb-20"
+      className="max-w-5xl mx-auto space-y-6 pb-20"
     >
-      <motion.div variants={staggerItem}>
-        <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>Billing & Plan</h1>
-        <p className="text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>Manage your subscription and view usage</p>
+      <motion.div variants={staggerItem} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>Billing & Plan</h1>
+          <p className="text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>Manage your subscription and view usage</p>
+        </div>
+        
+        {/* Currency Selector */}
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-semibold text-[var(--text-secondary)]">Currency:</span>
+          <select 
+            value={currency} 
+            onChange={e => setCurrency(e.target.value as any)}
+            className="h-10 px-3 rounded-xl border text-sm font-semibold bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-primary)] focus:outline-none"
+          >
+            <option value="USD">USD ($)</option>
+            <option value="NGN">NGN (₦)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+          </select>
+        </div>
       </motion.div>
 
-      {isExpired && (
-        <motion.div variants={staggerItem} role="alert" className="rounded-2xl p-4 flex gap-3" style={{ background: 'rgba(239,68,68,.1)', border: '1px solid rgba(239,68,68,.35)' }}>
-          <AlertTriangle className="w-5 h-5 shrink-0 text-red-400 mt-0.5" />
+      {/* Trial / Expiry Banner */}
+      {(currentPlan === 'trial' || isTrialExpired) && (
+        <motion.div variants={staggerItem} role="alert" className={cn(
+          "rounded-2xl p-4 flex gap-3 border",
+          isTrialExpired ? "bg-red-500/10 border-red-500/20" : "bg-amber-500/10 border-amber-500/20"
+        )}>
+          <AlertTriangle className={cn("w-5 h-5 shrink-0 mt-0.5", isTrialExpired ? "text-red-500" : "text-amber-500")} />
           <div>
-            <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>Your Pro plan expired</p>
-            <p className="text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>The workspace is back on Starter limits. Contact us to renew.</p>
+            <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+              {isTrialExpired ? 'Your trial has expired' : '14-Day Trial Active'}
+            </p>
+            <p className="text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+              {isTrialExpired 
+                ? 'Your workspace is now read-only. Please select a plan below to restore full access.' 
+                : `Your trial ends on ${format(trialEndsAt!, 'MMMM d, yyyy')}. Upgrade to a paid plan to keep your workspace active.`}
+            </p>
           </div>
         </motion.div>
       )}
@@ -111,21 +156,20 @@ export default function BillingClient({ workspace, usage, payments }: Props) {
             <h2 className="text-2xl font-bold capitalize" style={{ color: 'var(--text-primary)' }}>
               {currentPlan} Plan
             </h2>
-            {currentPlan === 'free' && (
+            {currentPlan !== 'trial' && workspace.plan_expires_at && (
               <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-                Free forever with core features. Upgrade to unlock analytics, CRM, HR, and unlimited team members.
-              </p>
-            )}
-            {currentPlan === 'pro' && expiresAt && !isExpired && (
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-                Renews {format(expiresAt, 'd MMMM yyyy')}
+                Renews {format(new Date(workspace.plan_expires_at), 'd MMMM yyyy')}
               </p>
             )}
           </div>
           <div className="text-right">
             <p className="text-3xl font-black" style={{ color: 'var(--text-primary)' }}>
-              {currentPlan === 'free' ? '$0' : currentPlan === 'pro' ? `$${PLAN_PRICING.pro.monthly}` : 'Custom'}
-              {currentPlan !== 'enterprise' && <span className="text-base font-normal ml-1" style={{ color: 'var(--text-muted)' }}>/user/mo</span>}
+              {currentPlan === 'trial' ? 'Free' : 
+               currentPlan === 'starter' ? `$${PLANS[0].price.USD}` :
+               currentPlan === 'growth' ? `$${PLANS[1].price.USD}` :
+               currentPlan === 'professional' ? `$${PLANS[2].price.USD}` :
+               currentPlan === 'business' ? `$${PLANS[3].price.USD}` : 'Custom'}
+              {currentPlan !== 'trial' && <span className="text-base font-normal ml-1" style={{ color: 'var(--text-muted)' }}>/mo</span>}
             </p>
           </div>
         </div>
@@ -167,50 +211,44 @@ export default function BillingClient({ workspace, usage, payments }: Props) {
       {/* Plan cards */}
       <motion.div variants={staggerItem}>
         <h3 className="text-base font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>
-          {currentPlan === 'free' ? 'Upgrade your plan' : 'Available plans'}
+          Available Plans
         </h3>
-        <div className="grid md:grid-cols-3 gap-4">
-          {(['free', 'pro', 'enterprise'] as const).map(plan => {
-            const pricing = PLAN_PRICING[plan]
-            const isCurrent = plan === currentPlan
-            const isRecommended = plan === 'pro'
-
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {PLANS.map(plan => {
+            const isCurrent = currentPlan === plan.id
+            
             return (
               <div
-                key={plan}
+                key={plan.id}
                 className={cn(
                   'relative rounded-2xl border p-5 flex flex-col',
-                  isRecommended && 'ring-2'
+                  plan.popular && 'ring-2'
                 )}
                 style={{
                   background: 'var(--bg-surface)',
-                  borderColor: isRecommended ? 'var(--primary)' : 'var(--border)',
-                  ...(isRecommended ? { '--tw-ring-color': 'var(--primary)' } as any : {}),
+                  borderColor: plan.popular ? 'var(--primary)' : 'var(--border)',
+                  ...(plan.popular ? { '--tw-ring-color': 'var(--primary)' } as any : {}),
                 }}
               >
-                {isRecommended && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-bold text-white"
+                {plan.popular && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-white"
                     style={{ background: 'var(--primary)' }}>
-                    Most popular
+                    Most Popular
                   </div>
                 )}
                 <div className="mb-4">
-                  <p className="text-sm font-semibold capitalize mb-1" style={{ color: 'var(--text-primary)' }}>
-                    {pricing.label}
+                  <p className="text-sm font-bold mb-1" style={{ color: 'var(--text-primary)' }}>
+                    {plan.name}
                   </p>
                   <p className="text-3xl font-black" style={{ color: 'var(--text-primary)' }}>
-                    {plan === 'enterprise' ? 'Custom' : plan === 'free' ? '$0' : `$${pricing.monthly}`}
-                    {plan === 'pro' && <span className="text-sm font-normal ml-1" style={{ color: 'var(--text-muted)' }}>/user/mo</span>}
+                    {currency === 'NGN' ? '₦' : currency === 'GBP' ? '£' : currency === 'EUR' ? '€' : '$'}
+                    {plan.price[currency].toLocaleString()}
+                    <span className="text-sm font-normal ml-1" style={{ color: 'var(--text-muted)' }}>/mo</span>
                   </p>
-                  {plan === 'pro' && (
-                    <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                      or ${pricing.annual}/user/mo billed annually
-                    </p>
-                  )}
                 </div>
 
                 <div className="flex-1 space-y-2 mb-5">
-                  {PLAN_FEATURES[plan].map(feat => (
+                  {plan.features.map(feat => (
                     <div key={feat} className="flex items-start gap-2">
                       <Check className="w-3.5 h-3.5 mt-0.5 shrink-0 text-emerald-500" />
                       <span className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{feat}</span>
@@ -221,23 +259,21 @@ export default function BillingClient({ workspace, usage, payments }: Props) {
                 {isCurrent ? (
                   <div className="w-full py-2.5 rounded-xl text-center text-sm font-semibold border"
                     style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
-                    Current plan
+                    Current Plan
                   </div>
-                ) : plan === 'enterprise' ? (
-                  <button onClick={contactSales}
-                    className="w-full py-2.5 rounded-xl text-sm font-semibold border transition hover:opacity-80"
-                    style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}>
-                    Contact sales
-                  </button>
                 ) : (
-                  <a
-                    href={`mailto:hello@workpulse.io?subject=Upgrade to Pro&body=Please upgrade ${workspace.name} to the Pro plan.`}
-                    className="w-full py-2.5 rounded-xl text-sm font-semibold text-white transition hover:opacity-90 flex items-center justify-center gap-1.5"
+                  <button
+                    onClick={() => handleUpgrade(plan.id)}
+                    disabled={loadingPlan !== null}
+                    className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition hover:opacity-90 flex items-center justify-center gap-1.5 disabled:opacity-50"
                     style={{ background: 'var(--primary)' }}
                   >
-                    Upgrade to Pro
-                    <ArrowRight className="w-4 h-4" />
-                  </a>
+                    {loadingPlan === plan.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>Upgrade <ArrowRight className="w-4 h-4" /></>
+                    )}
+                  </button>
                 )}
               </div>
             )
@@ -258,8 +294,8 @@ export default function BillingClient({ workspace, usage, payments }: Props) {
             {payments.map((p: any) => (
               <li key={p.id} className="px-5 py-3.5 flex items-center gap-3 border-b last:border-0 flex-wrap" style={{ borderColor: 'var(--border)' }}>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-                    Pro · {p.seats} seat{p.seats !== 1 ? 's' : ''} · {p.interval}
+                  <p className="text-sm font-bold capitalize" style={{ color: 'var(--text-primary)' }}>
+                    {p.plan || 'Pro'} · {p.seats} seat{p.seats !== 1 ? 's' : ''} · {p.interval}
                   </p>
                   <p className="text-xs break-all" style={{ color: 'var(--text-muted)' }}>
                     {p.paid_at ? format(new Date(p.paid_at), 'd MMM yyyy') : ''} · {p.reference}
@@ -272,27 +308,6 @@ export default function BillingClient({ workspace, usage, payments }: Props) {
             ))}
           </ul>
         )}
-      </motion.div>
-
-      {/* Contact */}
-      <motion.div variants={staggerItem}
-        className="rounded-2xl border p-5 flex items-center gap-4"
-        style={{ background: 'var(--bg-surface)', borderColor: 'var(--border)' }}>
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-          style={{ background: 'color-mix(in srgb, var(--primary) 12%, transparent)', color: 'var(--primary)' }}>
-          <Mail className="w-5 h-5" />
-        </div>
-        <div className="flex-1">
-          <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Need a custom plan?</p>
-          <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-            Large teams, public sector, NGOs, or custom requirements. We'll sort you out.
-          </p>
-        </div>
-        <a href="mailto:hello@workpulse.io?subject=WorkPulse Custom Plan"
-          className="text-sm font-semibold px-4 py-2.5 rounded-xl border transition hover:opacity-80 shrink-0"
-          style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}>
-          Get in touch
-        </a>
       </motion.div>
     </motion.div>
   )
