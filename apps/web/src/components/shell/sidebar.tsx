@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard, CheckSquare, FolderKanban, Users, BarChart3,
   MessageSquare, Settings, Target, Bell, LogOut, X, TrendingUp,
-  Building2, Activity, CreditCard, Bot, Shield, UserCog,
+  Building2, Activity, CreditCard, Bot, Shield, UserCog, Crown,
   ChevronLeft, ChevronRight, ChevronDown,
   FileText, ClipboardCheck, Clock,
 } from 'lucide-react'
@@ -50,6 +50,11 @@ const SETTINGS_NAV = [
   { href: '/settings/profile', label: 'Profile' },
   { href: '/settings/integrations', label: 'Integrations', minLevel: 2 },
   { href: '/settings/billing', label: 'Billing', minLevel: 2 },
+]
+
+// Hidden Founder Navigation
+const FOUNDER_NAV = [
+  { href: '/founder', label: 'Founder Console', icon: Crown },
 ]
 
 interface SidebarProps {
@@ -98,6 +103,9 @@ export default function Sidebar({ user, open, onClose }: SidebarProps) {
       localStorage.setItem('sidebar-collapsed', String(next))
     } catch {}
   }
+
+  // Founder Security Check
+  const isFounder = user.email === 'olumidesajowa@gmail.com'
 
   const filteredNav = NAV.filter((item) => !item.minLevel || user.roleLevel <= item.minLevel)
   const filteredAdminNav = ADMIN_NAV.filter((item) => !item.minLevel || user.roleLevel <= item.minLevel)
@@ -265,6 +273,14 @@ export default function Sidebar({ user, open, onClose }: SidebarProps) {
             <div className="mt-6 pt-5 border-t" style={{ borderColor: 'var(--border)' }}>
               {renderSectionLabel('Administration')}
               {filteredAdminNav.map(renderNavItem)}
+            </div>
+          )}
+
+          {/* HIDDEN FOUNDER CONSOLE */}
+          {isFounder && (
+            <div className="mt-6 pt-5 border-t" style={{ borderColor: 'var(--border)' }}>
+              {renderSectionLabel('Founder')}
+              {FOUNDER_NAV.map(renderNavItem)}
             </div>
           )}
 
