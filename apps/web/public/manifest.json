@@ -1,7 +1,7 @@
 {
-  "name": "WorkPulse",
-  "short_name": "WorkPulse",
-  "description": "The Team OS for tasks, KPIs, approvals and CRM.",
+  "name": "Ordelva",
+  "short_name": "Ordelva",
+  "description": "One workspace. Your entire team. Complete clarity.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#020617",

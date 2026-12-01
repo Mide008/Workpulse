@@ -5,10 +5,11 @@ import { Suspense } from 'react'
 import './globals.css'
 import Providers from '@/components/providers'
 import PageLoader from '@/components/motion/page-loader'
+import { BRAND } from '@/lib/brand'
 
 const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 'swap' })
 
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://workpulse-eta.vercel.app'
+const SITE_URL = BRAND.appUrl
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -16,16 +17,15 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: dark)', color: '#020617' },
-    { media: '(prefers-color-scheme: light)', color: '#6366F1' },
+    { media: '(prefers-color-scheme: light)', color: BRAND.colors.primary },
   ],
 }
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'WorkPulse — Team OS for tasks, KPIs, approvals and CRM', template: '%s | WorkPulse' },
-  description:
-    'WorkPulse is a team operating system for any sector: tasks and projects, daily work logs, in-app approvals, auto-scored KPIs, CRM and performance reviews in one workspace. Free for the first 5 members.',
-  applicationName: 'WorkPulse',
+  title: { default: `${BRAND.name} — Team OS for tasks, KPIs, approvals and CRM`, template: `%s | ${BRAND.name}` },
+  description: BRAND.description,
+  applicationName: BRAND.name,
   keywords: [
     'team management software', 'work management platform', 'task management', 'KPI tracking software',
     'approval workflow software', 'ERP alternative for small teams', 'employee performance management',
@@ -35,17 +35,17 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   manifest: '/manifest.json',
   openGraph: {
-    type: 'website', url: SITE_URL, siteName: 'WorkPulse',
-    title: 'WorkPulse — The Team OS for delivery-focused organisations',
-    description: 'Tasks, work logs, approvals, KPIs and CRM in one workspace. Built for every sector, free for your first 5 members.',
+    type: 'website', url: SITE_URL, siteName: BRAND.name,
+    title: `${BRAND.name} — The Team OS for delivery-focused organisations`,
+    description: BRAND.tagline,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'WorkPulse — The Team OS',
-    description: 'Tasks, work logs, approvals, KPIs and CRM in one workspace.',
+    title: `${BRAND.name} — The Team OS`,
+    description: BRAND.tagline,
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
-  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'WorkPulse' },
+  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: BRAND.name },
   icons: { apple: '/icons/icon-192.png', icon: '/icons/icon-192.png' },
   other: { 'ai-content-declaration': 'human-authored product documentation; see /llms.txt' },
 }
@@ -76,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
-              "name": "WorkPulse",
+              "name": BRAND.name,
               "applicationCategory": "BusinessApplication",
               "operatingSystem": "Web, iOS, Android",
               "offers": {
@@ -84,7 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 "price": "0",
                 "priceCurrency": "USD"
               },
-              "description": "Team Operating System with tasks, KPIs, approvals, CRM, and GPS attendance.",
+              "description": BRAND.description,
               "aggregateRating": {
                 "@type": "AggregateRating",
                 "ratingValue": "4.9",
@@ -98,7 +98,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="WorkPulse" />
+        <meta name="apple-mobile-web-app-title" content={BRAND.name} />
       </head>
       <body
         className={`${outfit.variable} font-sans antialiased min-h-full flex flex-col bg-[var(--bg-base)] text-[var(--text-primary)] transition-colors duration-200`}

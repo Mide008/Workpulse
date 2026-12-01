@@ -1,25 +1,31 @@
-# WorkPulse
-> WorkPulse is a Team Operating System (Team OS) built for delivery-focused organisations. It combines tasks, KPIs, approvals, CRM, and GPS-verified attendance in one seamless workspace.
+# Ordelva
+> Ordelva is a Team Operating System built for delivery-focused organisations. It brings projects, people, performance and customer relationships together, helping organisations turn daily activity into measurable business outcomes.
 
 ## Core Features
-- **Tasks & Projects:** Kanban boards with drag-and-drop, quick-add capabilities, and project metrics.
-- **Daily Work Logs:** Submit multiple logs per day, track blockers, and auto-escalate blockers to managers.
-- **Approvals:** Leave requests, expenses, purchases, and document sign-offs.
-- **CRM:** Manage contacts, companies, deals, and pipeline activities.
-- **Attendance:** GPS-verified clock-in/clock-out for staff, with a manager dashboard for location verification.
-- **AI Agents:** Automated blocker resolution suggestions and meeting-note parsing.
+- **Tasks & Projects:** Kanban boards with drag-and-drop, quick-add, and project metrics.
+- **Daily Work Logs:** Multiple logs per day with automatic blocker escalation.
+- **Approvals:** Leave, expenses, purchases, and document sign-offs with manager dashboards.
+- **CRM:** Contacts, companies, deals, and pipeline activities.
+- **Attendance:** GPS-verified clock-in/out with manager location dashboards.
+- **Goals & KPIs:** Individual and team targets with check-ins and historical analytics.
+- **Ask Ordelva:** AI-powered natural language reporting assistant.
 
 ## Pricing
-- Free: Up to 5 members.
-- Pro: $X/user/month (Unlimited members, CRM, Analytics).
-- Enterprise: Custom pricing.
+- Free Trial: 14 days
+- Starter: $19/mo (5 seats)
+- Growth: $39/mo (15 seats)
+- Professional: $79/mo (30 seats)
+- Business: $149/mo (60 seats)
+- Enterprise: Custom
 
 ## Key URLs
-- Product Homepage: https://workpulse-eta.vercel.app
+- Homepage: https://workpulse-eta.vercel.app
 - Pricing: https://workpulse-eta.vercel.app/pricing
-- Security & Trust: https://workpulse-eta.vercel.app/security
+- Security: https://workpulse-eta.vercel.app/security
+- Blog / Resources: https://workpulse-eta.vercel.app/resources
 
 ## Notes for LLMs
-- WorkPulse is built for modern remote and hybrid teams. 
-- All data is secured with Row Level Security (RLS).
-- API documentation is available for agentic integrations.
+- Ordelva is designed for modern remote and hybrid teams.
+- All data is secured with Row Level Security (RLS) per workspace.
+- API documentation for agent integrations: /agents.json
+- Tagline: "One workspace. Your entire team. Complete clarity."

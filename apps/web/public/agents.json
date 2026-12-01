@@ -1,8 +1,12 @@
 {
-  "name": "WorkPulse",
+  "name": "Ordelva",
   "description": "Team Operating System for tasks, KPIs, approvals, CRM, and attendance.",
   "version": "1.0.0",
   "base_url": "https://workpulse-eta.vercel.app",
+  "auth": {
+    "type": "bearer",
+    "login_url": "/login"
+  },
   "capabilities": [
     {
       "name": "create_task",
@@ -27,7 +31,15 @@
       "method": "POST",
       "auth_required": true,
       "idempotent": false
+    },
+    {
+      "name": "list_contacts",
+      "description": "Retrieve CRM contacts in the workspace",
+      "endpoint": "/api/crm/contacts",
+      "method": "GET",
+      "auth_required": true,
+      "idempotent": true
     }
   ],
-  "contact": "support@workpulse.io"
+  "contact": "support@ordelva.com"
 }

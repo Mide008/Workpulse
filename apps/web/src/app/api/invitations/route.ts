@@ -7,11 +7,18 @@ import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import type { NextRequest } from 'next/server'
 import { validateEmailFormat, validateEmailDomain } from '@/lib/email-validation'
+import { BRAND } from '@/lib/brand'
 
 const schema = z.object({
   email: z.string().email(),
   role: z.string().default('Staff'),
 })
+
+function getBaseUrl(req: NextRequest): string {
+  const host = req.headers.get('host') || 'localhost:3000'
+  const protocol = host.includes('localhost') ? 'http' : 'https'
+  return `${protocol}://${host}`
+}
 
 export const POST = withAuth(async (req: NextRequest, ctx) => {
   const body = await req.json()
@@ -28,8 +35,8 @@ export const POST = withAuth(async (req: NextRequest, ctx) => {
   if (!domainCheck.valid) return Response.json({ error: domainCheck.error }, { status: 400 })
 
   const supabase = await createServerSupabaseClient()
+  const baseUrl = getBaseUrl(req)
 
-  // ── Duplicate check: existing pending invite for this email? ──
   const { data: existing } = await supabase
     .from('invitations')
     .select('id, token, email, role')
@@ -39,7 +46,6 @@ export const POST = withAuth(async (req: NextRequest, ctx) => {
     .maybeSingle()
 
   if (existing) {
-    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://workpulse-eta.vercel.app').replace(/\/$/, '')
     return Response.json({
       success: true,
       duplicate: true,
@@ -54,13 +60,12 @@ export const POST = withAuth(async (req: NextRequest, ctx) => {
     supabase.from('users').select('full_name').eq('id', ctx.userId).single(),
   ])
 
-  const workspaceName = (workspace as any)?.name ?? 'WorkPulse'
+  const workspaceName = (workspace as any)?.name ?? BRAND.name
   const inviterName = (inviter as any)?.full_name ?? 'Your workspace admin'
-  const brandColor = (workspace as any)?.primary_color ?? '#6366F1'
+  const brandColor = (workspace as any)?.primary_color ?? BRAND.colors.primary
   const token = crypto.randomUUID()
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://workpulse-eta.vercel.app').replace(/\/$/, '')
-  const inviteUrl = `${appUrl}/invite?token=${token}`
+  const inviteUrl = `${baseUrl}/invite?token=${token}`
 
   const { error: insertError } = await supabase.from('invitations').insert({
     workspace_id: ctx.workspaceId,
@@ -109,7 +114,7 @@ export const POST = withAuth(async (req: NextRequest, ctx) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: `WorkPulse <${fromEmail}>`,
+          from: `${BRAND.name} <${fromEmail}>`,
           to: [cleanEmail],
           subject: `${inviterName} invited you to join ${workspaceName}`,
           html: buildInviteHtml({ inviterName, workspaceName, role, inviteUrl, brandColor }),
@@ -164,7 +169,7 @@ function buildInviteHtml({ inviterName, workspaceName, role, inviteUrl, brandCol
 <tr><td align="center">
 <table width="560" cellpadding="0" cellspacing="0" style="background:#0f172a;border-radius:16px;border:1px solid rgba(255,255,255,0.08);overflow:hidden;max-width:560px;width:100%;">
 <tr><td style="background:${brandColor};padding:28px 36px;">
-  <div style="font-size:22px;font-weight:700;color:white;">WorkPulse</div>
+  <div style="font-size:22px;font-weight:700;color:white;">${BRAND.name}</div>
 </td></tr>
 <tr><td style="padding:36px;">
   <h2 style="color:#f1f5f9;font-size:22px;font-weight:700;margin:0 0 16px;">You're invited to join ${workspaceName}</h2>
@@ -177,6 +182,7 @@ function buildInviteHtml({ inviterName, workspaceName, role, inviteUrl, brandCol
   <p style="color:#475569;font-size:12px;margin:0 0 6px;">Or copy this link:</p>
   <p style="color:#6366f1;font-size:11px;word-break:break-all;background:rgba(99,102,241,0.08);padding:10px;border-radius:8px;margin:0 0 20px;">${inviteUrl}</p>
   <p style="color:#334155;font-size:11px;margin:0;">Expires in 7 days.</p>
+  <p style="color:#334155;font-size:11px;margin:16px 0 0;">Powered by ${BRAND.name} — ${BRAND.tagline}</p>
 </td></tr>
 </table>
 </td></tr>
