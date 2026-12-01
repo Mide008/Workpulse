@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { Eye, EyeOff, Loader2, ArrowRight } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
 import { motion } from 'framer-motion'
 import FloatingOrbs from '@/components/motion/floating-orbs'
 import { ease } from '@/lib/motion'
@@ -55,7 +55,7 @@ export default function LoginForm() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_20%_0%,rgba(99,102,241,0.2),transparent)] pointer-events-none" />
 
         <div className="relative z-10">
-          <WorkPulseLogo size="md" linkTo="/" />
+          <OrdelvaLogo size="md" linkTo="/" />
         </div>
 
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: ease.expo }} className="relative z-10 max-w-md">
@@ -91,7 +91,7 @@ export default function LoginForm() {
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12 relative z-10 bg-[#020617] lg:bg-transparent lg:border-l lg:border-white/5">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: ease.out }} className="w-full max-w-[400px]">
           <div className="lg:hidden mb-10 flex justify-center">
-            <WorkPulseLogo size="md" />
+            <OrdelvaLogo size="md" />
           </div>
 
           <div className="mb-8">

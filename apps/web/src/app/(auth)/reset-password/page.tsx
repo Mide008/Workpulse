@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Eye, EyeOff, Loader2, Check, ShieldCheck } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
 import { motion } from 'framer-motion'
 
 // This forces Next.js to skip static generation for this specific page
@@ -51,7 +51,7 @@ export default function ResetPasswordPage() {
         className="w-full max-w-md"
       >
         <div className="flex justify-center mb-8">
-          <WorkPulseLogo size="md" />
+          <OrdelvaLogo size="md" />
         </div>
 
         <div className="flex items-center gap-3 mb-8">

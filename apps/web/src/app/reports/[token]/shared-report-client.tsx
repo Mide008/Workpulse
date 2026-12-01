@@ -1,7 +1,7 @@
 // apps/web/src/app/reports/[token]/shared-report-client.tsx
 'use client'
 
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
 import { cn } from '@/lib/utils'
 
 function grade(score: number) {
@@ -22,7 +22,7 @@ export default function SharedReportClient({ report }: { report: any }) {
     <div className="min-h-screen bg-slate-950 text-white">
       {/* Header */}
       <div className="border-b border-white/[0.06] px-6 py-4 flex items-center justify-between">
-        <WorkPulseLogo />
+        <OrdelvaLogo />
         <div className="text-right">
           <p className="text-xs text-slate-500">Shared performance report</p>
           <p className="text-sm font-semibold text-slate-300">{workspace.name}</p>

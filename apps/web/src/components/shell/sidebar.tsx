@@ -13,7 +13,7 @@ import {
   FileText, ClipboardCheck, Clock,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
 import { signOut } from '@/lib/actions/auth'
 import { SimpleTooltip, TooltipProvider } from '@/components/ui/tooltip'
 import { spring } from '@/lib/motion'
@@ -207,7 +207,7 @@ export default function Sidebar({ user, open, onClose }: SidebarProps) {
         {/* Logo & Toggle */}
         <div className="flex items-center justify-between px-4 h-16 border-b border-[var(--border)] shrink-0">
           {!collapsed ? (
-            <WorkPulseLogo />
+            <OrdelvaLogo />
           ) : (
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 shadow-lg"

@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Lightbulb } from 'lucide-react'
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
 import FloatingOrbs from '@/components/motion/floating-orbs'
 import { ease } from '@/lib/motion'
 
@@ -32,7 +32,7 @@ export default function OnboardingLayout({ children }: { children: React.ReactNo
         <div className="absolute inset-0 grid-lines pointer-events-none" aria-hidden="true" />
         
         <div className="relative z-10">
-          <WorkPulseLogo linkTo="/" size="md" />
+          <OrdelvaLogo linkTo="/" size="md" />
         </div>
 
         <div className="relative z-10">
@@ -75,7 +75,7 @@ export default function OnboardingLayout({ children }: { children: React.ReactNo
       <div className="flex-1 flex flex-col min-w-0 relative">
         <header className="lg:hidden px-6 pt-6 pb-4 border-b border-white/10">
           <div className="flex items-center justify-between mb-4">
-            <WorkPulseLogo linkTo="/" size="md" />
+            <OrdelvaLogo linkTo="/" size="md" />
             <span className="text-sm font-semibold text-slate-400">Step {current + 1} of {STEPS.length}</span>
           </div>
           <div className="h-1.5 rounded-full overflow-hidden bg-white/10">

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { ArrowRight, Menu, X } from 'lucide-react'
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
 import { ease } from '@/lib/motion'
 
 const LINKS: [string, string][] = [
@@ -32,7 +32,7 @@ export default function MarketingNav() {
           backdropFilter: 'blur(18px) saturate(1.5)', WebkitBackdropFilter: 'blur(18px) saturate(1.5)',
           boxShadow: scrolled ? '0 12px 40px rgba(0,0,0,.4)' : 'none',
         }}>
-        <WorkPulseLogo linkTo="/" />
+        <OrdelvaLogo linkTo="/" />
         <div className="hidden md:flex items-center gap-1">
           {LINKS.map(([l, h]) => (
             <Link key={l} href={h} className="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-colors">{l}</Link>

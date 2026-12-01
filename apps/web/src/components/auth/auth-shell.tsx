@@ -2,7 +2,7 @@
 // Shared split layout for sign in / sign up / reset. Always dark, always readable.
 import { motion } from 'framer-motion'
 import { CheckCircle2, Layers, ShieldCheck, Zap } from 'lucide-react'
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
 import FloatingOrbs from '@/components/motion/floating-orbs'
 import AnimatedCounter from '@/components/motion/animated-counter'
 import WordReveal from '@/components/motion/word-reveal'
@@ -25,7 +25,7 @@ export default function AuthShell({ headline, sub, points, children }: Props) {
         style={{ background: 'linear-gradient(145deg,#020617 0%,#0b1130 55%,#1a1650 100%)' }}>
         <FloatingOrbs />
         <div className="absolute inset-0 grid-lines pointer-events-none" aria-hidden="true" />
-        <WorkPulseLogo linkTo="/" className="relative z-10" />
+        <OrdelvaLogo linkTo="/" className="relative z-10" />
 
         <div className="relative z-10 max-w-lg">
           <h2 className="text-4xl xl:text-5xl font-black tracking-tight leading-[1.05] text-white mb-5">
@@ -94,7 +94,7 @@ export default function AuthShell({ headline, sub, points, children }: Props) {
         <div className="absolute inset-0 pointer-events-none lg:hidden aurora opacity-70" aria-hidden="true" />
         <div className="relative w-full max-w-[26rem]">
           <div className="lg:hidden mb-8 flex justify-center">
-            <WorkPulseLogo linkTo="/" />
+            <OrdelvaLogo linkTo="/" />
           </div>
           {children}
         </div>

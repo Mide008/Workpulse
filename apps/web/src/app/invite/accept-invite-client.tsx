@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Loader2, CheckCircle2, XCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
 import { toast } from 'sonner'
 
 export default function AcceptInviteClient() {
@@ -116,7 +116,7 @@ export default function AcceptInviteClient() {
   return (
     <div className="min-h-screen bg-[var(--bg-surface)] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <div className="flex justify-center mb-8"><WorkPulseLogo /></div>
+        <div className="flex justify-center mb-8"><OrdelvaLogo /></div>
 
         <div className="bg-[var(--bg-surface)]/60 border border-[var(--border)][0.06] rounded-2xl p-8">
           <div className="flex items-center gap-3 mb-6 p-4 rounded-xl"

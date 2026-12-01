@@ -1,6 +1,6 @@
 'use client'
 import { motion } from 'framer-motion'
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
 
 /** Shown while any route is loading, so the screen is never blank. */
 export default function PageLoader({ fullscreen = true }: { fullscreen?: boolean }) {
@@ -17,7 +17,7 @@ export default function PageLoader({ fullscreen = true }: { fullscreen?: boolean
             animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0.1, 0.5] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }} />
           <motion.div animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}>
-            <WorkPulseLogo size="lg" hideText className="" />
+            <OrdelvaLogo size="lg" hideText className="" />
           </motion.div>
         </div>
         <div className="flex gap-1.5" aria-hidden="true">

@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+import { BRAND } from '@/lib/brand'
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
@@ -18,7 +19,7 @@ interface SendMailOptions {
 
 export async function sendEmail({ to, subject, html }: SendMailOptions) {
   return transporter.sendMail({
-    from: '"WorkPulse" <' + process.env.SMTP_USER + '>',
+    from: `"${BRAND.name}" <${process.env.SMTP_USER}>`,
     to: to,
     subject: subject,
     html: html,

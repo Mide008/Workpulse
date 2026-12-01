@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { Loader2, ArrowLeft, Mail } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
 import { motion } from 'framer-motion'
 
 export default function ForgotPasswordForm() {
@@ -63,7 +63,7 @@ export default function ForgotPasswordForm() {
         className="w-full max-w-md"
       >
         <div className="flex justify-center mb-8">
-          <WorkPulseLogo />
+          <OrdelvaLogo />
         </div>
 
         <div className="mb-8">

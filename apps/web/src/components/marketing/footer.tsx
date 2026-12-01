@@ -1,6 +1,7 @@
 // apps/web/src/components/marketing/footer.tsx
 import Link from 'next/link'
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
+import { BRAND } from '@/lib/brand'
 
 const COLS: { title: string; links: [string, string][] }[] = [
   { title: 'Product', links: [['Features', '/#features'], ['How it works', '/#how'], ['Pricing', '/pricing'], ['Security', '/security']] },
@@ -13,9 +14,9 @@ export default function MarketingFooter() {
     <footer className="border-t border-white/10 px-5 sm:px-8 pt-16 pb-10">
       <div className="max-w-6xl mx-auto grid gap-12 md:grid-cols-5">
         <div className="md:col-span-2">
-          <WorkPulseLogo linkTo="/" />
+          <OrdelvaLogo linkTo="/" />
           <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-slate-300">
-            The team operating system for organisations in every sector: tasks, work logs, approvals, KPIs and CRM in one workspace.
+            {BRAND.description}
           </p>
         </div>
         {COLS.map(c => (
@@ -30,7 +31,7 @@ export default function MarketingFooter() {
         ))}
       </div>
       <div className="max-w-6xl mx-auto mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-3 text-sm text-slate-400">
-        <p>© {new Date().getFullYear()} WorkPulse. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</p>
         <p>Made for teams everywhere.</p>
       </div>
     </footer>

@@ -2,7 +2,7 @@
 
 import { ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
-import { WorkPulseLogo } from '@/components/ui/logo'
+import { OrdelvaLogo } from '@/components/ui/logo'
 import { cn } from '@/lib/utils'
 
 const STEPS = [
@@ -21,7 +21,7 @@ export function OnboardingLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-[var(--bg-base)] flex items-center justify-center p-4">
       <div className="w-full max-w-2xl">
         <div className="flex justify-center mb-8">
-          <WorkPulseLogo />
+          <OrdelvaLogo />
         </div>
         <div className="mb-8">
           <div className="flex items-center justify-between text-xs text-[var(--text-muted)] mb-2">
