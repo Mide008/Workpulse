@@ -15,6 +15,7 @@ import { cn, getInitials } from '@/lib/utils'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { exportToPDF } from '@/lib/pdf-export'
 import { ToggleButton } from '@/components/ui/toggle-button'
+import AskOrdelva from './ask-ordelva' // <-- IMPORT ADDED
 
 const WEIGHTS: Record<string, number> = { critical: 4, high: 3, medium: 2, low: 1 }
 
@@ -95,7 +96,6 @@ const STATUS_COLORS: Record<string, string> = {
 export default function AnalyticsClient({ tasks, members, blockedTasks, currentUser }: {
   tasks: any[]; members: any[] | null; blockedTasks: any[]; currentUser: any
 }) {
-  // Changed from period to range to match the Ordelva directive
   const [range, setRange] = useState<'30d' | '90d' | '6m' | '1y'>('30d')
   
   const [aiSummary, setAiSummary] = useState('')
@@ -103,7 +103,6 @@ export default function AnalyticsClient({ tasks, members, blockedTasks, currentU
   const [exporting, setExporting] = useState(false)
   const [selectedMember, setSelectedMember] = useState<string | null>(null)
 
-  // Filter the tasks based on the selected historical range
   const filteredTasks = useMemo(() => {
     const now = new Date()
     let start = new Date()
@@ -132,7 +131,6 @@ export default function AnalyticsClient({ tasks, members, blockedTasks, currentU
   const trendData = useMemo(() => {
     const days: Record<string, { date: string; created: number; completed: number }> = {}
     const now = new Date()
-    // Show the last 14 days of the filtered range for the trend chart
     for (let i = 13; i >= 0; i--) {
       const d = new Date(now)
       d.setDate(d.getDate() - i)
@@ -183,7 +181,6 @@ export default function AnalyticsClient({ tasks, members, blockedTasks, currentU
       const res = await fetch('/api/ai-summary', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        // We send 'range' instead of 'period' now
         body: JSON.stringify({ userId: selectedMember ?? currentUser?.id, range }),
       })
       if (res.ok) {
@@ -255,6 +252,10 @@ export default function AnalyticsClient({ tasks, members, blockedTasks, currentU
       </div>
 
       <div id="analytics-report" className="space-y-6">
+        
+        {/* ASK ORDELVA AI ASSISTANT */}
+        <AskOrdelva />
+
         {/* KPI Banner */}
         <div className="rounded-2xl p-6 border border-indigo-500/20" style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(139,92,246,0.06) 100%)' }}>
           <div className="flex items-center gap-8 flex-wrap">
