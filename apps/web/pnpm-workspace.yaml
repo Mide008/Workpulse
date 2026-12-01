@@ -1,6 +1,3 @@
 allowBuilds:
-  core-js: set this to true or false
-  sharp: set this to true or false
-ignoredBuiltDependencies:
-  - sharp
-  - unrs-resolver
+  core-js: true
+  sharp: true

@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Bell, Settings, Menu } from 'lucide-react'
+import { Bell, Settings, Menu, Search } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
 import ThemeToggle from '@/components/ui/theme-toggle'
@@ -57,8 +57,23 @@ export default function Header({ user, onMenuClick }: HeaderProps) {
     if (pathname.startsWith('/chat')) return 'Chat'
     if (pathname.startsWith('/notifications')) return 'Notifications'
     if (pathname.startsWith('/settings')) return 'Settings'
+    if (pathname.startsWith('/standup')) return 'Work Log'
+    if (pathname.startsWith('/attendance/manage')) return 'Team Attendance'
+    if (pathname.startsWith('/attendance')) return 'My Attendance'
+    if (pathname.startsWith('/approvals')) return 'Approvals'
     return 'WorkPulse'
   })()
+
+  // Opens the global Command Palette by dispatching a keydown event
+  const openCommandPalette = () => {
+    const event = new KeyboardEvent('keydown', {
+      key: 'k',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
+    document.dispatchEvent(event)
+  }
 
   return (
     <TooltipProvider>
@@ -77,6 +92,23 @@ export default function Header({ user, onMenuClick }: HeaderProps) {
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Command Palette Trigger */}
+          <button
+            onClick={openCommandPalette}
+            className="hidden md:flex items-center gap-2 h-9 px-3 rounded-xl border transition-colors hover:bg-[var(--bg-elevated)]"
+            style={{ borderColor: 'var(--border)', background: 'var(--bg-base)' }}
+            aria-label="Open command palette"
+          >
+            <Search className="w-3.5 h-3.5" style={{ color: 'var(--text-muted)' }} />
+            <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Search</span>
+            <span
+              className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded border"
+              style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+            >
+              ⌘K
+            </span>
+          </button>
+
           <ThemeToggle />
 
           <Tooltip>

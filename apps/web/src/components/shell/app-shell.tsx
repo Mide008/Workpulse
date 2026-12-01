@@ -11,6 +11,7 @@ import MobileNav from './mobile-nav'
 import KeyboardShortcuts from './keyboard-shortcuts'
 import PWAInstallPrompt from './pwa-install-prompt'
 import PrimaryColorSync from './primary-color-sync'
+import CommandPalette from './command-palette' // <-- IMPORT ADDED
 
 interface AppShellProps {
   user: {
@@ -43,6 +44,10 @@ export default function AppShell({ user, children }: AppShellProps) {
       } as React.CSSProperties}
     >
       <PrimaryColorSync color={user.primaryColor} />
+      
+      {/* GLOBAL COMMAND PALETTE (Cmd+K / Ctrl+K) */}
+      <CommandPalette user={user} />
+      
       <Sidebar user={user} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
