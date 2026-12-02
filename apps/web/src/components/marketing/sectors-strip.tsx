@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
+import { BRAND } from '@/lib/brand'
 
 const SECTORS = [
   { name: 'Real Estate', emoji: '🏢', desc: 'Track listings, viewings, client follow-ups, deal stages' },
@@ -37,7 +38,7 @@ export default function SectorsSection() {
               Works for every industry
             </h2>
             <p className="text-[var(--text-secondary)] text-lg max-w-xl mx-auto">
-              Any team with more than 5 people and a delivery problem is a WorkPulse team.
+              Any team with more than 5 people and a delivery problem is a {BRAND.name} team.
             </p>
           </motion.div>
         </div>

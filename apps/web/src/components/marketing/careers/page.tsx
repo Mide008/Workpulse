@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-export const metadata: Metadata = { title: 'Careers — WorkPulse' }
+import { BRAND } from '@/lib/brand'
+export const metadata: Metadata = { title: `Careers — ${BRAND.name}` }
 export default function CareersPage() {
   return (
     <div className="min-h-screen bg-[var(--bg-surface)] pt-32 pb-24">

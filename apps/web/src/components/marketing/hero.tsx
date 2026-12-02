@@ -10,6 +10,7 @@ import AnimatedCounter from '@/components/motion/animated-counter'
 import TiltCard from '@/components/motion/tilt-card'
 import MagneticButton from '@/components/motion/magnetic-button'
 import { ease } from '@/lib/motion'
+import { BRAND } from '@/lib/brand'
 
 const TASKS = ['Site inspection report', 'Q4 supplier contracts', 'Onboard new hires', 'Follow up 12 warm leads']
 
@@ -32,7 +33,7 @@ function ProductPreview() {
         <div className="rounded-2xl overflow-hidden bg-[#080d22]/90 border border-white/10 shadow-[0_40px_100px_rgba(0,0,0,.6)] backdrop-blur-xl">
           <div className="flex items-center gap-2 px-4 h-10 border-b border-white/5 bg-white/5">
             <span className="w-2.5 h-2.5 rounded-full bg-red-400/80" /><span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" /><span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-            <span className="ml-3 text-[11px] font-medium text-slate-400">workpulse / dashboard · sample data</span>
+            <span className="ml-3 text-[11px] font-medium text-slate-400">ordelva / dashboard · sample data</span>
           </div>
           <div className="grid md:grid-cols-5 gap-4 p-4 sm:p-5 text-left">
             <div className="md:col-span-2 rounded-xl p-4 bg-gradient-to-br from-indigo-500/20 to-slate-900/50 border border-indigo-500/30">
@@ -117,7 +118,7 @@ export default function HeroSection() {
 
         <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.7, ease: ease.expo }}
           className="text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed text-slate-300">
-          Assign work, log the day, approve requests and watch every KPI update live. WorkPulse replaces the spreadsheets, chat threads and approval chasing that slow your people down.
+          Assign work, log the day, approve requests and watch every KPI update live. {BRAND.name} replaces the spreadsheets, chat threads and approval chasing that slow your people down.
         </motion.p>
 
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.85, duration: 0.6 }}

@@ -1,10 +1,11 @@
 'use client'
 
 import { motion } from 'framer-motion'
+import { BRAND } from '@/lib/brand'
 
 const TESTIMONIALS = [
   {
-    quote: "We used to chase updates in WhatsApp groups every morning. Now our managers open WorkPulse and the entire picture is there. It changed how we start every day.",
+    quote: "We used to chase updates in WhatsApp groups every morning. Now our managers open Ordelva and the entire picture is there. It changed how we start every day.",
     name: "Adaeze Nwosu",
     title: "Head of Operations, Property Firm",
     initials: "AN",
@@ -41,7 +42,7 @@ export default function TestimonialsSection() {
               Teams that switched never went back
             </h2>
             <p className="text-[var(--text-secondary)] text-lg">
-              Real feedback from teams using WorkPulse across industries.
+              Real feedback from teams using {BRAND.name} across industries.
             </p>
           </motion.div>
         </div>

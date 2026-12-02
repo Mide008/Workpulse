@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
+import { BRAND } from '@/lib/brand'
 
 export default function CtaSection() {
   return (
@@ -29,7 +30,7 @@ export default function CtaSection() {
             </h2>
             <p className="text-[var(--text-secondary)] text-lg mb-8 max-w-xl mx-auto">
               Join teams who replaced spreadsheets, WhatsApp chains, and opinion-based
-              reviews with WorkPulse.
+              reviews with {BRAND.name}.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/onboarding/workspace"

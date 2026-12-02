@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { ClipboardList, TrendingUp, MessageSquare, Star } from 'lucide-react'
+import { BRAND } from '@/lib/brand'
 
 const STEPS = [
   {
@@ -58,7 +59,7 @@ export default function HowItWorksSection() {
               Simple by design
             </span>
             <h2 className="text-4xl md:text-5xl font-bold text-[var(--text-primary)] tracking-tight mb-4">
-              How WorkPulse works
+              How {BRAND.name} works
             </h2>
             <p className="text-[var(--text-secondary)] text-lg max-w-xl mx-auto">
               Four steps. Minimal clicks. Maximum visibility.

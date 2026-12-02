@@ -5,6 +5,7 @@ import { BarChart3, ClipboardCheck, FileText, KanbanSquare, ShieldCheck, Trendin
 import ScrollReveal from '@/components/motion/scroll-reveal'
 import TiltCard from '@/components/motion/tilt-card'
 import { ease } from '@/lib/motion'
+import { BRAND } from '@/lib/brand'
 
 function Bars({ values, color }: { values: number[]; color: string }) {
   return (
@@ -62,7 +63,7 @@ export default function FeaturesSection() {
             Everything your team runs on, finally connected.
           </h2>
           <p className="text-lg leading-relaxed text-slate-300">
-            Stop stitching together a task tool, a chat group, a spreadsheet and an approval email. WorkPulse brings them together so work, people and decisions live in the same place.
+            Stop stitching together a task tool, a chat group, a spreadsheet and an approval email. {BRAND.name} brings them together so work, people and decisions live in the same place.
           </p>
         </ScrollReveal>
 
