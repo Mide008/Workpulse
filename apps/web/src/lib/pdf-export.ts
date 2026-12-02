@@ -1,5 +1,7 @@
+// apps/web/src/lib/pdf-export.ts
 import jsPDF from 'jspdf'
 import { toPng } from 'html-to-image'
+import { BRAND } from '@/lib/brand'
 
 export interface PDFExportOptions {
   elementId: string
@@ -38,7 +40,7 @@ export async function exportToPDF({ elementId, filename, title }: PDFExportOptio
   pdf.setTextColor(99, 102, 241)
   pdf.setFontSize(8)
   pdf.setFont('helvetica', 'bold')
-  pdf.text('WORKPULSE', 8, 7)
+  pdf.text(BRAND.name.toUpperCase(), 8, 7)
   if (title) {
     pdf.setTextColor(148, 163, 184)
     pdf.setFont('helvetica', 'normal')
@@ -94,7 +96,7 @@ export async function exportToPDF({ elementId, filename, title }: PDFExportOptio
   pdf.rect(0, pageHeight - 8, pageWidth, 8, 'F')
   pdf.setTextColor(71, 85, 105)
   pdf.setFontSize(7)
-  pdf.text('Confidential — WorkPulse Performance Report', pageWidth / 2, pageHeight - 3, { align: 'center' })
+  pdf.text(`Confidential — ${BRAND.name} Performance Report`, pageWidth / 2, pageHeight - 3, { align: 'center' })
 
   pdf.save(`${filename}.pdf`)
 }

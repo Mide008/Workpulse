@@ -5,8 +5,9 @@ import { effectivePlan, seatLimit } from '@/lib/plans'
 import { validateEmailFormat, validateEmailDomain } from '@/lib/email-validation'
 import { logActivity } from '@/lib/activity'
 import type { AuthContext } from '@/lib/api-guard'
+import { BRAND } from '@/lib/brand'
 
-export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://workpulse-web-ten.vercel.app'
+export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? BRAND.appUrl
 export const INVITE_DAYS = 7
 
 export class HttpError extends Error { constructor(public status: number, message: string) { super(message) } }
@@ -14,7 +15,7 @@ export const inviteLink = (token: string) => `${APP_URL}/invite?token=${token}`
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 
 export function whatsappLink(opts: { workspaceName: string; inviterName: string; url: string }) {
-  const text = `${opts.inviterName} invited you to join ${opts.workspaceName} on WorkPulse. Accept here: ${opts.url}`
+  const text = `${opts.inviterName} invited you to join ${opts.workspaceName} on ${BRAND.name}. Accept here: ${opts.url}`
   return `https://wa.me/?text=${encodeURIComponent(text)}`
 }
 
@@ -23,7 +24,7 @@ function buildInviteHtml(o: { inviterName: string; workspaceName: string; role: 
   return `<!DOCTYPE html><html><body style="margin:0;background:#020617;font-family:-apple-system,Segoe UI,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px"><tr><td align="center">
 <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#0f172a;border:1px solid #1e293b;border-radius:16px;overflow:hidden">
-<tr><td style="background:${c};padding:24px 32px;color:#fff;font-size:20px;font-weight:700">WorkPulse</td></tr>
+<tr><td style="background:${c};padding:24px 32px;color:#fff;font-size:20px;font-weight:700">${BRAND.name}</td></tr>
 <tr><td style="padding:32px">
 <h2 style="margin:0 0 14px;color:#f8fafc;font-size:22px">Join ${w}</h2>
 <p style="margin:0 0 24px;color:#cbd5e1;font-size:15px;line-height:1.6"><b style="color:#fff">${n}</b> invited you to join <b style="color:#fff">${w}</b> as <b style="color:#fff">${r}</b>. Create your password and you are in.</p>
@@ -45,7 +46,7 @@ export async function deliverInvite(o: { to: string; inviterName: string; worksp
     try {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: `WorkPulse <${process.env.RESEND_FROM_EMAIL ?? 'onboarding@resend.dev'}>`, to: [o.to], subject, html }),
+        body: JSON.stringify({ from: `${BRAND.name} <${process.env.RESEND_FROM_EMAIL ?? 'onboarding@resend.dev'}>`, to: [o.to], subject, html }),
       })
       if (res.ok) return { emailSent: true, channel: 'resend' }
       const j = await res.json().catch(() => ({}))
@@ -117,12 +118,12 @@ export async function createInvitation(ctx: AuthContext, input: { email: string;
   try { await admin.rpc('mark_onboarding_step', { workspace_id_param: ctx.workspaceId, step_name: 'invited_member' }) } catch {}
 
   const url = inviteLink(token)
-  const delivery = await deliverInvite({ to: email, inviterName: ctx.userFullName, workspaceName: ws?.name ?? 'WorkPulse', role: roleName, url, color: ws?.primary_color ?? '#6366F1' })
+  const delivery = await deliverInvite({ to: email, inviterName: ctx.userFullName, workspaceName: ws?.name ?? BRAND.name, role: roleName, url, color: ws?.primary_color ?? '#6366F1' })
   await logActivity({ workspaceId: ctx.workspaceId, userId: ctx.userId, entityType: 'member', entityId: inv.id, entityTitle: email, action: 'member_invited', metadata: { actorName: ctx.userFullName, role: roleName } })
 
   return {
     invitation: inv, inviteUrl: url, ...delivery,
-    whatsappUrl: whatsappLink({ workspaceName: ws?.name ?? 'WorkPulse', inviterName: ctx.userFullName, url }),
+    whatsappUrl: whatsappLink({ workspaceName: ws?.name ?? BRAND.name, inviterName: ctx.userFullName, url }),
     message: delivery.emailSent ? `Invitation emailed to ${email}` : `Invitation created for ${email}. Email could not be sent (${delivery.error}). Share the link instead.`,
   }
 }
@@ -139,8 +140,8 @@ export async function resendInvitation(ctx: AuthContext, id: string) {
   if (error) throw new HttpError(500, error.message)
   const { data: ws } = await admin.from('workspaces').select('name, primary_color').eq('id', ctx.workspaceId).single()
   const url = inviteLink(inv.token)
-  const delivery = await deliverInvite({ to: inv.email, inviterName: ctx.userFullName, workspaceName: ws?.name ?? 'WorkPulse', role: inv.role, url, color: ws?.primary_color ?? '#6366F1' })
-  return { inviteUrl: url, ...delivery, whatsappUrl: whatsappLink({ workspaceName: ws?.name ?? 'WorkPulse', inviterName: ctx.userFullName, url }) }
+  const delivery = await deliverInvite({ to: inv.email, inviterName: ctx.userFullName, workspaceName: ws?.name ?? BRAND.name, role: inv.role, url, color: ws?.primary_color ?? '#6366F1' })
+  return { inviteUrl: url, ...delivery, whatsappUrl: whatsappLink({ workspaceName: ws?.name ?? BRAND.name, inviterName: ctx.userFullName, url }) }
 }
 
 export async function revokeInvitation(ctx: AuthContext, id: string) {
@@ -208,7 +209,7 @@ export async function lookupInvitation(token: string) {
     admin.from('users').select('full_name').eq('id', inv.invited_by).maybeSingle(),
   ])
   const existing = await findAuthUserByEmail(admin, inv.email)
-  return { valid: true as const, email: inv.email, role: inv.role, fullName: inv.full_name ?? '', workspaceName: ws?.name ?? 'WorkPulse', color: ws?.primary_color ?? '#6366F1', logo: ws?.logo_url ?? null, inviterName: inviter?.full_name ?? 'Your admin', expiresAt: inv.expires_at, hasAccount: !!existing?.last_sign_in_at }
+  return { valid: true as const, email: inv.email, role: inv.role, fullName: inv.full_name ?? '', workspaceName: ws?.name ?? BRAND.name, color: ws?.primary_color ?? '#6366F1', logo: ws?.logo_url ?? null, inviterName: inviter?.full_name ?? 'Your admin', expiresAt: inv.expires_at, hasAccount: !!existing?.last_sign_in_at }
 }
 
 export async function findAuthUserByEmail(admin: Admin, email: string) {
